@@ -1,7 +1,7 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ureq::Agent;
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 struct Message {
     role: String,
     content: String,
@@ -11,6 +11,16 @@ struct Message {
 struct ChatCompletionsRequest {
     model: String,
     messages: Vec<Message>,
+}
+
+#[derive(Deserialize)]
+struct ChatCompletionsResponse {
+    choices: Vec<Choice>,
+}
+
+#[derive(Deserialize)]
+struct Choice {
+    message: Message,
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -32,7 +42,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .header("Accept", "application/json")
         .send_json(&request)?
         .body_mut()
-        .read_to_string()?;
-    println!("{}", response);
+        .read_json::<ChatCompletionsResponse>()?;
+    let choice = &response.choices[0];
+    println!("{}", choice.message.content);
     Ok(())
 }

@@ -1,3 +1,38 @@
-fn main() {
-    println!("Hello, world!");
+use serde::Serialize;
+use ureq::Agent;
+
+#[derive(Serialize)]
+struct Message {
+    role: String,
+    content: String,
+}
+
+#[derive(Serialize)]
+struct ChatCompletionsRequest {
+    model: String,
+    messages: Vec<Message>,
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let api_key = std::env::var("SAKURA_AI_API_KEY")?;
+
+    let request = ChatCompletionsRequest {
+        model: "gpt-oss-120b".to_string(),
+        messages: vec![Message {
+            role: "user".to_string(),
+            content: "こんにちはと言って".to_string(),
+        }],
+    };
+
+    let config = Agent::config_builder().build();
+    let agent = Agent::from(config);
+    let response = agent
+        .post("https://api.ai.sakura.ad.jp/v1/chat/completions")
+        .header("Authorization", format!("Bearer {api_key}"))
+        .header("Accept", "application/json")
+        .send_json(&request)?
+        .body_mut()
+        .read_to_string()?;
+    println!("{}", response);
+    Ok(())
 }

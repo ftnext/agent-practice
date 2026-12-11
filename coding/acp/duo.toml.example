@@ -1,0 +1,15 @@
+max_rounds = 3
+stage_timeout_sec = 900
+inactivity_timeout_sec = 180
+permission_timeout_sec = 120
+permission = "ask"
+allow_dirty = false
+
+[lead]
+command = ["npx", "-y", "@agentclientprotocol/codex-acp@2.13.0"]
+model = "gpt-6.2-sol"
+env = { npm_config_min_release_age = "2" }
+
+[sidekick]
+command = ["devin", "acp", "--model", "swe-2-1-medium"]
+model = "swe-2-1-medium"
